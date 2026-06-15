@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Dev Kumar portfolio for low-latency Java/C++ systems, CME-style market data, feed handlers, JNI, JVM tuning, NUMA, lock-free queues, and kernel-bypass networking."
+    />
+    <title>Dev Kumar | Low-Latency Systems Portfolio</title>
+    <link rel="preload" href="assets/low-latency-market-systems-hero.png" as="image" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <canvas id="packet-canvas" aria-hidden="true"></canvas>
+
+    <header class="site-header">
+      <a class="brand" href="#top" aria-label="Dev Kumar home">
+        <span class="brand-mark">DK</span>
+        <span class="brand-copy">
+          <strong>Dev Kumar</strong>
+          <small>Low-Latency Systems</small>
+        </span>
+      </a>
+      <nav class="main-nav" aria-label="Primary navigation">
+        <a href="#systems">Systems</a>
+        <a href="#experience">Experience</a>
+        <a href="#projects">Projects</a>
+        <a href="#research">Research</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="hero-section">
+        <div class="hero-copy reveal">
+          <p class="eyebrow">Senior Software Engineer - Low Latency</p>
+          <h1>Market data systems tuned for the hot path.</h1>
+          <p class="hero-lede">
+            I build Java and modern C++ services where multicast packets, SBE decoding, JNI
+            boundaries, lock-free queues, GC behavior, and CPU locality decide how fast the system feels.
+          </p>
+
+          <div class="rotator" aria-live="polite">
+            <span>Currently optimizing</span>
+            <strong id="rotating-text">tick-to-book latency across feed-handler stages</strong>
+          </div>
+
+          <div class="hero-actions">
+            <a class="button primary" href="#systems">
+              <span class="button-icon" aria-hidden="true">[+]</span>
+              View Pipeline
+            </a>
+            <a class="button secondary" href="https://github.com/devthedevil" target="_blank" rel="noreferrer">
+              <span class="button-icon" aria-hidden="true">{ }</span>
+              GitHub
+            </a>
+            <a class="button secondary" href="https://leetcode.com/u/dev_kumar_dklv/" target="_blank" rel="noreferrer">
+              <span class="button-icon" aria-hidden="true">01</span>
+              LeetCode
+            </a>
+          </div>
+        </div>
+
+        <div class="hero-visual reveal" data-tilt>
+          <img
+            src="assets/low-latency-market-systems-hero.png"
+            alt="Low-latency market data systems lab with colocation racks, packet streams, feed-handler diagrams, timing traces, and order book depth screens"
+          />
+          <div class="image-scan" aria-hidden="true"></div>
+          <div class="hero-signal">
+            <span>publish path</span>
+            <strong>packet -> decode -> book -> queue -> publish</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="metrics-band" aria-label="Impact highlights">
+        <article class="metric reveal">
+          <span data-count="8">0</span><small>M+ msg/s</small>
+          <p>market-data services sustained at sub-microsecond p99 latency</p>
+        </article>
+        <article class="metric reveal">
+          <span data-count="95">0</span><small>%</small>
+          <p>GC-induced jitter reduction through JVM and allocation discipline</p>
+        </article>
+        <article class="metric reveal">
+          <span data-count="60">0</span><small>%</small>
+          <p>kernel-to-application latency reduction with kernel-bypass paths</p>
+        </article>
+        <article class="metric reveal">
+          <span data-count="3">0</span><small>x</small>
+          <p>throughput lift from lock-free queues and hot-path design</p>
+        </article>
+      </section>
+
+      <section id="systems" class="section systems-section">
+        <div class="section-heading reveal">
+          <p class="eyebrow">Feed Handler Architecture</p>
+          <h2>Every allocation, cache miss, and queue boundary has a cost.</h2>
+          <p>
+            The pipeline below is the shape I keep in mind when building trading infrastructure:
+            deterministic packet intake, binary decoding, recovery, book construction, bounded handoff,
+            and a publish path that stays observable under peak load.
+          </p>
+        </div>
+
+        <div class="diagram-panel reveal">
+          <svg class="system-diagram" viewBox="0 0 1120 650" role="img" aria-labelledby="diagram-title diagram-desc">
+            <title id="diagram-title">Low-latency market data pipeline</title>
+            <desc id="diagram-desc">
+              Multicast A and B lines feed a kernel-bypass receive path, SBE decoding, gap recovery,
+              order book construction, lock-free publication, and JVM services with telemetry guardrails.
+            </desc>
+            <defs>
+              <linearGradient id="line-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#2ee8ff" />
+                <stop offset="50%" stop-color="#ffb13b" />
+                <stop offset="100%" stop-color="#77ff8f" />
+              </linearGradient>
+              <filter id="soft-glow">
+                <feGaussianBlur stdDeviation="4" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+            </defs>
+
+            <rect class="diagram-bg" x="20" y="20" width="1080" height="610" rx="28" />
+
+            <g class="lane lane-wire">
+              <text x="72" y="84">Ingress</text>
+              <rect x="62" y="114" width="190" height="78" rx="14" />
+              <text x="86" y="148">Multicast UDP</text>
+              <text x="86" y="174">A/B Arbitration</text>
+              <rect x="62" y="226" width="190" height="78" rx="14" />
+              <text x="86" y="260">Kernel Bypass</text>
+              <text x="86" y="286">EF_VI / OnLoad</text>
+            </g>
+
+            <g class="lane lane-code">
+              <text x="342" y="84">Native Hot Path</text>
+              <rect x="318" y="114" width="204" height="78" rx="14" />
+              <text x="342" y="148">SBE Decode</text>
+              <text x="342" y="174">Zero-Copy Buffers</text>
+              <rect x="318" y="226" width="204" height="78" rx="14" />
+              <text x="342" y="260">Sequence Check</text>
+              <text x="342" y="286">TCP Replay Recovery</text>
+              <rect x="318" y="338" width="204" height="78" rx="14" />
+              <text x="342" y="372">Order Book</text>
+              <text x="342" y="398">Cache-Aware Indexing</text>
+            </g>
+
+            <g class="lane lane-publish">
+              <text x="612" y="84">Publication</text>
+              <rect x="594" y="114" width="204" height="78" rx="14" />
+              <text x="618" y="148">Lock-Free Queue</text>
+              <text x="618" y="174">Bounded Backpressure</text>
+              <rect x="594" y="226" width="204" height="78" rx="14" />
+              <text x="618" y="260">Shared Memory</text>
+              <text x="618" y="286">JNI / NIO Direct</text>
+              <rect x="594" y="338" width="204" height="78" rx="14" />
+              <text x="618" y="372">Java Services</text>
+              <text x="618" y="398">G1 / ZGC Tuning</text>
+            </g>
+
+            <g class="lane lane-guard">
+              <text x="860" y="84">Determinism</text>
+              <rect x="846" y="114" width="204" height="78" rx="14" />
+              <text x="870" y="148">Thread Pinning</text>
+              <text x="870" y="174">NUMA Locality</text>
+              <rect x="846" y="226" width="204" height="78" rx="14" />
+              <text x="870" y="260">Perf Counters</text>
+              <text x="870" y="286">Cache / TLB Pressure</text>
+              <rect x="846" y="338" width="204" height="78" rx="14" />
+              <text x="870" y="372">Unit Tests</text>
+              <text x="870" y="398">Redundancy / Failover</text>
+            </g>
+
+            <path class="flow-line" d="M252 153 C286 153 284 153 318 153" />
+            <path class="flow-line" d="M252 265 C286 265 284 265 318 265" />
+            <path class="flow-line" d="M522 153 C558 153 556 153 594 153" />
+            <path class="flow-line" d="M522 265 C558 265 556 265 594 265" />
+            <path class="flow-line" d="M522 377 C558 377 556 377 594 377" />
+            <path class="flow-line" d="M798 153 C826 153 820 153 846 153" />
+            <path class="flow-line" d="M798 265 C826 265 820 265 846 265" />
+            <path class="flow-line" d="M798 377 C826 377 820 377 846 377" />
+
+            <circle class="pulse-dot dot-one" cx="286" cy="153" r="7" />
+            <circle class="pulse-dot dot-two" cx="558" cy="265" r="7" />
+            <circle class="pulse-dot dot-three" cx="824" cy="377" r="7" />
+
+            <g class="latency-strip">
+              <text x="76" y="502">Latency Trace</text>
+              <path d="M74 536 L132 536 L144 524 L160 548 L176 516 L192 540 L248 540 L262 530 L284 530 L296 552 L340 552 L354 518 L384 518 L400 542 L450 542 L466 528 L520 528 L534 556 L584 556 L602 516 L666 516 L684 540 L744 540 L760 526 L820 526 L836 554 L900 554 L918 518 L982 518 L1000 540 L1040 540" />
+              <path class="baseline" d="M74 580 L1040 580" />
+            </g>
+          </svg>
+        </div>
+      </section>
+
+      <section class="section craft-section">
+        <div class="section-heading reveal">
+          <p class="eyebrow">Engineering Rhythm</p>
+          <h2>I like the work where the profiler has the last word.</h2>
+          <p>
+            The most interesting fixes usually start with a tiny symptom: a pause spike, a queue that
+            grows at the wrong time, a cache line that gets too popular, or a packet that arrives out of
+            sequence. I enjoy making those details measurable, then making them boring.
+          </p>
+        </div>
+        <div class="craft-grid">
+          <article class="craft-card reveal">
+            <span>01</span>
+            <h3>Hot-path discipline</h3>
+            <p>Allocation control, direct buffers, zero-copy receive paths, bounded queues, and simple data structures that stay friendly to caches.</p>
+          </article>
+          <article class="craft-card reveal">
+            <span>02</span>
+            <h3>Runtime empathy</h3>
+            <p>JVM internals, G1/ZGC behavior, JNI boundaries, NUMA placement, interrupts, spin waits, and thread affinity as first-class design constraints.</p>
+          </article>
+          <article class="craft-card reveal">
+            <span>03</span>
+            <h3>Measured resilience</h3>
+            <p>Packet capture, hardware counters, A/B line arbitration, gap recovery, unit tests, release notes, and failover paths built into the work.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="experience" class="section experience-section">
+        <div class="section-heading reveal">
+          <p class="eyebrow">Professional Experience</p>
+          <h2>Low-latency services, market data, JVM performance, and systems engineering.</h2>
+        </div>
+
+        <div class="timeline">
+          <article class="experience-card reveal">
+            <div class="experience-meta">
+              <span>Mar 2025 - Present</span>
+              <strong>Sprouts AI</strong>
+              <small>Software Engineer (Java / Low-Latency Systems) | Chicago, IL</small>
+            </div>
+            <ul>
+              <li>Architected secure, scalable Java/C++ market-data services sustaining 8M+ messages/sec at sub-microsecond p99 latency by tuning to modern multi-processor architecture with thread pinning, isolated cores, and NUMA-node-local memory.</li>
+              <li>Cut GC-induced jitter ~95% (multi-millisecond pauses to &lt;100us) by tuning JVM internals and garbage collection (G1/ZGC), pooling objects, and eliminating hot-path allocations.</li>
+              <li>Bridged latency-critical native C++ feed handlers into JVM services via JNI and NIO direct buffers, removing copy overhead and reducing tick-to-publish latency ~40%.</li>
+              <li>Designed lock-free concurrent data structures and bounded queues grounded in queue theory, lifting throughput 3x while preserving deterministic, low-latency behavior under peak load.</li>
+            </ul>
+          </article>
+
+          <article class="experience-card reveal">
+            <div class="experience-meta">
+              <span>Aug 2023 - Mar 2025</span>
+              <strong>Resilience Inc</strong>
+              <small>Software Engineer (Java / Low-Latency Trading) | Chicago, IL</small>
+            </div>
+            <ul>
+              <li>Engineered low-latency Java/Spring trading services on a Hull Tactical engagement processing UDP/TCP multicast feeds with redundancy and fault tolerance (A/B line arbitration), achieving 99.99% uptime.</li>
+              <li>Reduced kernel-to-application latency ~60% by adopting kernel-bypass networking with EF_VI and Solarflare OnLoad extension APIs, busy-wait polling, and zero-copy receive paths.</li>
+              <li>Diagnosed and optimized hot paths using packet capture and CPU hardware counters to isolate cache misses, TLB pressure, and interrupt jitter, raising sustained throughput under peak market load.</li>
+              <li>Built event-driven, multi-threaded pipelines on Kafka using asynchronization and shared-memory IPC, and drove design-pattern, unit-test, and code-review best practices across the team.</li>
+            </ul>
+          </article>
+
+          <article class="experience-card reveal">
+            <div class="experience-meta">
+              <span>Apr 2018 - Aug 2023</span>
+              <strong>Tata Steel</strong>
+              <small>Software Engineer (Systems &amp; Performance)</small>
+            </div>
+            <ul>
+              <li>Built multi-threaded C++/Java services parsing CME-style multicast market data over UDP/TCP, holding deterministic response times under high-throughput load via cache-aware data structures and HashMap-backed indexing.</li>
+              <li>Programmed low-level Linux device drivers, applying advanced kernel/OS-internals knowledge and synchronization primitives to deliver low-latency, fault-tolerant I/O.</li>
+              <li>Identified code-optimization opportunities and incorporated low-level designs into the larger application, contributing to code reviews, release notes, and build deployments.</li>
+              <li>Led and mentored an engineering team of 10-15+, hardening redundant networking infrastructure (TCP/IP, OSPF/BGP) to sustain high uptime for production-critical systems.</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <section id="projects" class="section projects-section">
+        <div class="section-heading reveal">
+          <p class="eyebrow">Project Work</p>
+          <h2>Systems depth, market data, AI tooling, product delivery, and infrastructure.</h2>
+        </div>
+
+        <div class="project-controls reveal" aria-label="Project filters">
+          <button class="filter-button active" type="button" data-filter="all">All</button>
+          <button class="filter-button" type="button" data-filter="latency">Latency</button>
+          <button class="filter-button" type="button" data-filter="systems">Systems</button>
+          <button class="filter-button" type="button" data-filter="ai">AI</button>
+          <button class="filter-button" type="button" data-filter="apps">Apps</button>
+        </div>
+
+        <div class="project-grid">
+          <article class="project-card reveal featured" data-category="latency">
+            <span class="project-type">Market Data</span>
+            <h3>CME MDP 3.0 Multicast Feed Handler</h3>
+            <p>Low-latency C++ feed handler parsing multicast UDP, decoding SBE, reconstructing order books, and handling gap recovery through TCP replay.</p>
+            <div class="project-links">
+              <a href="https://github.com/devthedevil/CME-Multicast-Market-Data-Feed-Handler-C-" target="_blank" rel="noreferrer">Source</a>
+            </div>
+          </article>
+
+          <article class="project-card reveal" data-category="systems">
+            <span class="project-type">Linux Kernel</span>
+            <h3>Character Device Driver</h3>
+            <p>Kernel-mode Linux character device driver with synchronization primitives and deterministic I/O concepts close to real-time systems work.</p>
+            <div class="project-links">
+              <a href="https://github.com/devthedevil/Character-Device-Driver" target="_blank" rel="noreferrer">Source</a>
+            </div>
+          </article>
+
+          <article class="project-card reveal" data-category="systems">
+            <span class="project-type">Operating Systems</span>
+            <h3>EXPOS - Experimental Operating System</h3>
+            <p>Operating system from scratch in C with scheduler, memory management, system calls, filesystem, and low-level runtime concepts.</p>
+            <div class="project-links">
+              <a href="https://github.com/devthedevil/EXPOS" target="_blank" rel="noreferrer">Source</a>
+            </div>
+          </article>
+
+          <article class="project-card reveal" data-category="systems">
+            <span class="project-type">Hardware Design</span>
+            <h3>16-Bit RISC Processor</h3>
+            <p>Hardware lab and processor design project connecting instruction flow, digital logic, and low-level execution behavior.</p>
+            <div class="project-links">
+              <a href="https://github.com/devthedevil/Hardware-lab" target="_blank" rel="noreferrer">Source</a>
+            </div>
+          </article>
+
+          <article class="project-card reveal" data-category="latency">
+            <span class="project-type">Streaming Pipeline</span>
+            <h3>Real-time Stock Market Analysis Pipeline</h3>
+            <p>Real-time market analysis pipeline focused on ingestion, stream processing, data movement, monitoring, and operational throughput.</p>
+            <div class="project-links">
+              <a href="https://github.com/devthedevil/Realtime-Stock-Market-Analysis" target="_blank" rel="noreferrer">Source</a>
+            </div>
+          </article>
+
+          <article class="project-card reveal" data-category="apps">
+            <span class="project-type">Trading Product</span>
+            <h3>TradeSentinel</h3>
+            <p>Full-stack trading intelligence application with deployed workflows, analytics, and market-facing user experience.</p>
+            <div class="project-links">
+              <a href="https://github.com/devthedevil/tradesentinel" target="_blank" rel="noreferrer">Source</a>
+              <a href="https://tradesentinel.vercel.app/" target="_blank" rel="noreferrer">Demo</a>
+            </div>
+          </article>
+
+          <article class="project-card reveal" data-category="ai">
+            <span class="project-type">LangGraph</span>
+            <h3>AskMyStore</h3>
+            <p>LangGraph orchestration project with agentic flow, retrieval behavior, tool use, and a deployed product interface.</p>
+            <div class="project-links">
+              <a href="https://github.com/devthedevil/AskMyStore" target="_blank" rel="noreferrer">Source</a>
+              <a href="https://askmystore.vercel.app/" target="_blank" rel="noreferrer">Demo</a>
+            </div>
+          </article>
+
+          <article class="project-card reveal" data-category="ai">
+            <span class="project-type">LangChain</span>
+            <h3>LangChain Chat with Search</h3>
+            <p>Search-augmented conversational workflow using LangChain patterns, retrieval, and tool-backed generation.</p>
+            <div class="project-links">
+              <a href="https://github.com/devthedevil/LangChain-Chat-with-Search" target="_blank" rel="noreferrer">Source</a>
+            </div>
+          </article>
+
+          <article class="project-card reveal" data-category="ai">
+            <span class="project-type">Agent Orchestration</span>
+            <h3>AgentFlow</h3>
+            <p>LangChain and OpenAI Agent SDK orchestration work exploring routing, tool use, and controlled task execution.</p>
+            <div class="project-links">
+              <a href="https://github.com/devthedevil/openAI-Agent-SDK" target="_blank" rel="noreferrer">Source</a>
+            </div>
+          </article>
+
+          <article class="project-card reveal" data-category="ai">
+            <span class="project-type">Tool Protocol</span>
+            <h3>MCP</h3>
+            <p>Model Context Protocol work connecting AI systems to external tools, structured context, and automation flows.</p>
+            <div class="project-links">
+              <a href="https://github.com/devthedevil/MCP" target="_blank" rel="noreferrer">Source</a>
+            </div>
+          </article>
+
+          <article class="project-card reveal" data-category="apps">
+            <span class="project-type">React</span>
+            <h3>STRANGERS</h3>
+            <p>React application with deployed front end, structured state, API-backed workflows, and polished product interactions.</p>
+            <div class="project-links">
+              <a href="https://github.com/devthedevil/Strangers" target="_blank" rel="noreferrer">Source</a>
+              <a href="https://strangers-react.vercel.app/" target="_blank" rel="noreferrer">Demo</a>
+            </div>
+          </article>
+
+          <article class="project-card reveal" data-category="apps">
+            <span class="project-type">Hiring Platform</span>
+            <h3>HireLoop</h3>
+            <p>Recruiting product work with application workflows, structured data, and full-stack implementation patterns.</p>
+            <div class="project-links">
+              <a href="https://github.com/devthedevil/hireloop" target="_blank" rel="noreferrer">Source</a>
+            </div>
+          </article>
+
+          <article class="project-card reveal" data-category="apps">
+            <span class="project-type">iOS</span>
+            <h3>Pitch Perfect</h3>
+            <p>iOS app demonstrating audio capture, transformation, Swift app structure, and mobile interaction fundamentals.</p>
+            <div class="project-links">
+              <a href="https://github.com/devthedevil/Pitch_Perfect" target="_blank" rel="noreferrer">Source</a>
+            </div>
+          </article>
+
+          <article class="project-card reveal" data-category="apps">
+            <span class="project-type">Android</span>
+            <h3>TicTacToe Game</h3>
+            <p>Android mobile game project with interactive gameplay logic, state transitions, and app lifecycle practice.</p>
+            <div class="project-links">
+              <a href="https://github.com/devthedevil/TicTacToe-Game" target="_blank" rel="noreferrer">Source</a>
+            </div>
+          </article>
+
+          <article class="project-card reveal" data-category="systems">
+            <span class="project-type">Kubernetes</span>
+            <h3>Voting App</h3>
+            <p>Kubernetes deployment project showing container orchestration, service composition, and platform operations.</p>
+            <div class="project-links">
+              <a href="https://github.com/devthedevil/Kubernetes-K8" target="_blank" rel="noreferrer">Source</a>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="research" class="section research-section">
+        <div class="section-heading reveal">
+          <p class="eyebrow">Research + Signal</p>
+          <h2>Published work and the references behind the engineering frame.</h2>
+        </div>
+        <div class="research-grid">
+          <article class="research-card reveal">
+            <span>IEEE</span>
+            <h3>A Comparative Study of Movie Recommendation Systems</h3>
+            <p>Feature engineering and improved error-function research published at INCOFT 2021.</p>
+            <div class="project-links">
+              <a href="https://ieeexplore.ieee.org/document/10094480" target="_blank" rel="noreferrer">Paper</a>
+              <a href="https://github.com/devthedevil/Comparative-Study-of-Movie-Recommendation-System/blob/main/Netflix_Movie.ipynb" target="_blank" rel="noreferrer">Source</a>
+              <a href="https://drive.google.com/file/d/1rayr6Cht6quyLUJOXWOAcBi_rxQp2Ol0/view" target="_blank" rel="noreferrer">Certificate</a>
+            </div>
+          </article>
+          <article class="research-card reveal">
+            <span>Reference Lens</span>
+            <h3>How I think about exchange-grade paths</h3>
+            <p>Trading systems reward the engineering that removes ambiguity: binary protocols, predictable memory, measured runtime behavior, recoverable feeds, and explicit failover.</p>
+            <div class="reference-tags">
+              <a href="https://www.cmegroup.com/market-data.html" target="_blank" rel="noreferrer">CME Market Data</a>
+              <a href="https://cmegroupclientsite.atlassian.net/wiki/spaces/EPICSANDBOX/overview" target="_blank" rel="noreferrer">CME Client Systems</a>
+              <a href="https://www.fixtrading.org/standards/sbe-online/" target="_blank" rel="noreferrer">SBE</a>
+              <a href="https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines" target="_blank" rel="noreferrer">C++ Guidelines</a>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="contact" class="section contact-section">
+        <div class="contact-panel reveal">
+          <div>
+            <p class="eyebrow">Contact</p>
+            <h2>Let us talk about the path from packet arrival to trusted publication.</h2>
+            <p>
+              Chicago, IL | Open to senior low-latency systems, market-data, Java/C++, performance engineering, and trading infrastructure work.
+            </p>
+          </div>
+          <div class="contact-links">
+            <a href="mailto:devkumar.dklv@gmail.com">devkumar.dklv@gmail.com</a>
+            <a href="tel:+13125328223">+1-312-532-8223</a>
+            <a href="https://github.com/devthedevil" target="_blank" rel="noreferrer">github.com/devthedevil</a>
+            <a href="https://leetcode.com/u/dev_kumar_dklv/" target="_blank" rel="noreferrer">leetcode.com/u/dev_kumar_dklv</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script src="script.js"></script>
+  </body>
+</html>
